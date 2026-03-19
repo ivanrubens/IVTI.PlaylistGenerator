@@ -1,0 +1,48 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "", "", "{CDFA053C-81F4-4881-B16A-EC4EB9B1675E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlaylistGenerator.Application", "PlaylistGenerator.Application\PlaylistGenerator.Application.csproj", "{BBA71079-ECFC-46B3-AAF1-7C62FC2A90C5}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlaylistGenerator.Infrastructure", "PlaylistGenerator.Infrastructure\PlaylistGenerator.Infrastructure.csproj", "{9EBE43A6-8677-42F7-AFFE-E83070981C29}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlaylistGenerator.Domain", "PlaylistGenerator.Domain\PlaylistGenerator.Domain.csproj", "{1A143726-FA7A-44C2-B16B-EEB79474632B}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "PlaylistGenerator.Console", "PlaylistGenerator.Console\PlaylistGenerator.Console.csproj", "{302F3DDD-9BB0-409A-8AE3-4469618C1469}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{BBA71079-ECFC-46B3-AAF1-7C62FC2A90C5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{BBA71079-ECFC-46B3-AAF1-7C62FC2A90C5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{BBA71079-ECFC-46B3-AAF1-7C62FC2A90C5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{BBA71079-ECFC-46B3-AAF1-7C62FC2A90C5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EBE43A6-8677-42F7-AFFE-E83070981C29}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EBE43A6-8677-42F7-AFFE-E83070981C29}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EBE43A6-8677-42F7-AFFE-E83070981C29}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9EBE43A6-8677-42F7-AFFE-E83070981C29}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1A143726-FA7A-44C2-B16B-EEB79474632B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1A143726-FA7A-44C2-B16B-EEB79474632B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1A143726-FA7A-44C2-B16B-EEB79474632B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1A143726-FA7A-44C2-B16B-EEB79474632B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{302F3DDD-9BB0-409A-8AE3-4469618C1469}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{302F3DDD-9BB0-409A-8AE3-4469618C1469}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{302F3DDD-9BB0-409A-8AE3-4469618C1469}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{302F3DDD-9BB0-409A-8AE3-4469618C1469}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{BBA71079-ECFC-46B3-AAF1-7C62FC2A90C5} = {CDFA053C-81F4-4881-B16A-EC4EB9B1675E}
+		{9EBE43A6-8677-42F7-AFFE-E83070981C29} = {CDFA053C-81F4-4881-B16A-EC4EB9B1675E}
+		{1A143726-FA7A-44C2-B16B-EEB79474632B} = {CDFA053C-81F4-4881-B16A-EC4EB9B1675E}
+		{302F3DDD-9BB0-409A-8AE3-4469618C1469} = {CDFA053C-81F4-4881-B16A-EC4EB9B1675E}
+	EndGlobalSection
+EndGlobal
