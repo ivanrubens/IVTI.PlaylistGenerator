@@ -1,4 +1,7 @@
-﻿using PlaylistGenerator.Application;
+using Microsoft.Extensions.Options;
+using PlaylistGenerator.Application;
+using PlaylistGenerator.Application.Interfaces;
+using PlaylistGenerator.Console;
 using PlaylistGenerator.Infrastructure;
 
 var extensions = new[] { ".mp3", ".flac", ".wav", ".ogg", ".m4a" };

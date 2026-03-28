@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="../PlaylistGenerator.Domain/PlaylistGenerator.Domain.csproj" />
+    <ProjectReference Include="../PlaylistGenerator.Application/PlaylistGenerator.Application.csproj" />
   </ItemGroup>
 
 </Project>

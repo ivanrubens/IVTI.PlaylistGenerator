@@ -1,77 +1,85 @@
-using PlaylistGenerator.Domain;
+using Microsoft.Extensions.Logging;
+using PlaylistGenerator.Application.Interfaces;
 
 namespace PlaylistGenerator.Application;
 
+/// <summary>
+/// Top-level orchestrator for a full scan-and-generate run.
+///
+/// Responsibilities (each delegated to a focused service):
+///   1. <see cref="FolderScanService"/> — walk the tree, sync folders with the DB.
+///   2. <see cref="FileSyncService"/>   — diff files inside each folder (called by FolderScanService).
+///   3. <see cref="PlaylistWriterService"/> — write .m3u files and upsert playlist records.
+///
+/// The service itself owns only:
+///   • Output directory creation.
+///   • Root folder name resolution (needed for playlist naming).
+///   • Iterating active folders and calling the writer.
+/// </summary>
 public class PlaylistService
 {
-   private readonly IFileSystem _fileSystem;
-   private readonly string[] _extensions;
-   string rootFolderName = "";
+    private readonly IFileSystem _fileSystem;
+    private readonly FolderScanService _folderScanner;
+    private readonly PlaylistWriterService _playlistWriter;
+    private readonly ILogger<PlaylistService> _logger;
 
-   public PlaylistService(IFileSystem fileSystem, string[] extensions)
-   {
-      _fileSystem = fileSystem;
-      _extensions = extensions;
-   }
+    public PlaylistService(
+        IFileSystem fileSystem,
+        FolderScanService folderScanner,
+        PlaylistWriterService playlistWriter,
+        ILogger<PlaylistService> logger)
+    {
+        _fileSystem     = fileSystem;
+        _folderScanner  = folderScanner;
+        _playlistWriter = playlistWriter;
+        _logger         = logger;
+    }
 
-   public void Generate(string rootMusicFolder, string outputFolder)
-   {
-      if (!_fileSystem.DirectoryExists(outputFolder))
-         _fileSystem.CreateDirectory(outputFolder);
+    /// <summary>
+    /// Runs a full scan of <paramref name="rootMusicFolder"/> and writes/updates
+    /// all playlists to <paramref name="outputFolder"/>.
+    /// </summary>
+    /// <param name="rootMusicFolder">Root directory to scan recursively.</param>
+    /// <param name="outputFolder">Directory where .m3u files are written.</param>
+    /// <param name="ct">Cancellation token — safe to cancel between folders.</param>
+    public async Task GenerateAsync(
+        string rootMusicFolder,
+        string outputFolder,
+        CancellationToken ct = default)
+    {
+        if (!_fileSystem.DirectoryExists(outputFolder))
+            _fileSystem.CreateDirectory(outputFolder);
 
-      ProcessDirectory(rootMusicFolder, null, outputFolder);
-   }
+        var rootFolderName = Path.GetFileName(rootMusicFolder);
 
-   private void ProcessDirectory(string currentDir, string? parentPrefix, string outputFolder)
-   {
-      var musicFiles = _fileSystem
-          .GetFiles(currentDir)
-          .Where(f => _extensions.Contains(Path.GetExtension(f),
-                      StringComparer.OrdinalIgnoreCase))
-          .ToList();
+        _logger.LogInformation(
+            "Starting scan. Root: {Root} → Output: {Output}",
+            rootMusicFolder, outputFolder);
 
-      if (musicFiles.Any())
-      {
-         var folderName = Path.GetFileName(currentDir);
+        // Phase 1 — Scan filesystem, sync DB.
+        // Returns only folders that contain at least one music file.
+        var activeFolders = await _folderScanner.ScanAsync(rootMusicFolder, ct);
 
-         if(rootFolderName == "")
-            rootFolderName = folderName;
+        _logger.LogInformation(
+            "Scan complete. {Count} folder(s) with music files found.", activeFolders.Count);
 
-         string playlistName;
-         
-         if (parentPrefix == null || parentPrefix == rootFolderName)
-         {
-            playlistName = $"{folderName}.m3u";
-         }
-         else
-         {
-            playlistName = $"{parentPrefix} - {folderName}.m3u";
-            playlistName = playlistName.Substring(rootFolderName.Length + 3); // Remove root folder prefix and " - "
-         }
+        // Phase 2 — Write playlists.
+        foreach (var folder in activeFolders)
+        {
+            ct.ThrowIfCancellationRequested();
 
-         var lines = new List<string> { "#EXTM3U" };
+            try
+            {
+                await _playlistWriter.WriteAsync(folder, rootFolderName, outputFolder, ct);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                // Log and continue — one bad folder should not abort the entire run.
+                _logger.LogError(ex,
+                    "Failed to write playlist for folder {Folder}. Skipping.", folder.FullPath);
+            }
+        }
 
-         foreach (var file in musicFiles)
-         {
-            var relative = Path.GetRelativePath(outputFolder, file);
-
-            lines.Add(relative.Replace(Path.DirectorySeparatorChar, '\\')); // Use '\' for playlist paths
-         }
-
-         var outputPath = Path.Combine(outputFolder, playlistName);
-         _fileSystem.WriteAllLines(outputPath, lines);
-      }
-
-
-      foreach (var subDir in _fileSystem.GetDirectories(currentDir))
-      {
-         var folderName = Path.GetFileName(currentDir);
-
-         var newPrefix = parentPrefix == null
-             ? folderName
-             : $"{parentPrefix} - {folderName}";
-         
-         ProcessDirectory(subDir, newPrefix, outputFolder);
-      }
-   }
+        _logger.LogInformation("Done. {Count} playlist(s) written.", activeFolders.Count);
+    }
 }
