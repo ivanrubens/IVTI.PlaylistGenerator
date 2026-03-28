@@ -5,7 +5,7 @@ var extensions = new[] { ".mp3", ".flac", ".wav", ".ogg", ".m4a" };
 
 // linux
 var root = @"/media/ivan/music/mp3";
-var output = @"/media/ivan/music/mp3/0-playlist-generator"; // pode virar config
+var output = @"/media/ivan/music/mp3/0-playlists/0-playlist-generator"; // pode virar config
 
 // windows
 // var root = @"E:\mp3";
