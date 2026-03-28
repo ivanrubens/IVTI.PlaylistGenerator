@@ -6,6 +6,7 @@ public class PlaylistService
 {
    private readonly IFileSystem _fileSystem;
    private readonly string[] _extensions;
+   
    string rootFolderName = "";
 
    public PlaylistService(IFileSystem fileSystem, string[] extensions)
@@ -24,8 +25,14 @@ public class PlaylistService
 
    private void ProcessDirectory(string currentDir, string? parentPrefix, string outputFolder)
    {
+      var logInfo = "ProcessDirectory()";
+
       // Ignora diretórios que comecem com algum numeral
-      if (string.IsNullOrEmpty(currentDir) || char.IsDigit(currentDir[0])) return;
+      if (string.IsNullOrEmpty(currentDir) || char.IsDigit(currentDir[0])) 
+      {
+         Console.WriteLine("[{0}] O caminho {1} foi descartado por iniciar com número.", logInfo, currentDir);
+         return;
+      };
 
       var musicFiles = _fileSystem
           .GetFiles(currentDir)
