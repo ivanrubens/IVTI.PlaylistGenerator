@@ -24,6 +24,9 @@ public class PlaylistService
 
    private void ProcessDirectory(string currentDir, string? parentPrefix, string outputFolder)
    {
+      // Ignora diretórios que comecem com algum numeral
+      if (string.IsNullOrEmpty(currentDir) || char.IsDigit(currentDir[0])) return;
+
       var musicFiles = _fileSystem
           .GetFiles(currentDir)
           .Where(f => _extensions.Contains(Path.GetExtension(f),
